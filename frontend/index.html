@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viva La Diva Bakery</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">🍰 Viva La Diva Bakery</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="menu.html">Menu</a>
+            <a href="login.html" id="loginLink">Login</a>
+            <span id="userInfo" style="display:none">
+                <span id="userEmail"></span>
+                <button onclick="logout()">Logout</button>
+            </span>
+        </div>
+    </nav>
+
+    <div class="hero">
+        <h1>Welcome to Viva La Diva Bakery</h1>
+        <p>Fresh baked goods every day — and a web security lab!</p>
+        <a href="menu.html" class="btn">View Menu</a>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <h2>🔒 Security Lab</h2>
+            <p>This app demonstrates common web vulnerabilities for educational purposes:</p>
+            <ul>
+                <li>SQL Injection — Authentication Bypass</li>
+                <li>SQL Injection — UNION Attack</li>
+                <li>IDOR — Insecure Direct Object Reference</li>
+                <li>Admin Bypass</li>
+            </ul>
+        </div>
+
+        <div id="healthBox" class="card">
+            <h2>⚡ API Health</h2>
+            <pre id="healthData">Loading...</pre>
+        </div>
+    </div>
+
+    <script>
+        // Check login status
+        fetch('/api/me')
+            .then(r => r.json())
+            .then(data => {
+                if (data.ok) {
+                    document.getElementById('loginLink').style.display = 'none';
+                    document.getElementById('userInfo').style.display = 'inline';
+                    document.getElementById('userEmail').textContent = data.email;
+                }
+            });
+
+        // Health check
+        fetch('/api/health')
+            .then(r => r.json())
+            .then(data => {
+                document.getElementById('healthData').textContent = JSON.stringify(data, null, 2);
+            });
+
+        function logout() {
+            fetch('/api/logout', {method: 'POST'})
+                .then(() => location.reload());
+        }
+    </script>
+</body>
+</html>

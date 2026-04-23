@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login — Viva La Diva Bakery</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">🍰 Viva La Diva Bakery</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="menu.html">Menu</a>
+            <a href="login.html">Login</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-box">
+            <h2>Login</h2>
+
+            <div class="lab-hint">
+                <strong>🔬 SQLi Lab:</strong> Try entering <code>' OR '1'='1</code> as email
+            </div>
+
+            <input type="email" id="email" placeholder="Email" />
+            <input type="password" id="password" placeholder="Password" />
+            <button onclick="login()">Login</button>
+
+            <div id="result" class="result-box" style="display:none"></div>
+
+            <hr>
+            <h2>Register</h2>
+            <input type="text" id="regName" placeholder="Full Name" />
+            <input type="email" id="regEmail" placeholder="Email" />
+            <input type="password" id="regPassword" placeholder="Password" />
+            <button onclick="register()">Register</button>
+            <div id="regResult" class="result-box" style="display:none"></div>
+        </div>
+    </div>
+
+    <script>
+        function login() {
+            const email    = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            fetch('/api/login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({email, password})
+            })
+            .then(r => r.json())
+            .then(data => {
+                const box = document.getElementById('result');
+                box.style.display = 'block';
+                if (data.ok) {
+                    box.className = 'result-box success';
+                    box.textContent = 'Logged in as: ' + data.email + ' (' + data.role + ')';
+                    setTimeout(() => window.location.href = 'index.html', 1000);
+                } else {
+                    box.className = 'result-box error';
+                    box.textContent = data.error;
+                }
+            });
+        }
+
+        function register() {
+            const full_name = document.getElementById('regName').value;
+            const email     = document.getElementById('regEmail').value;
+            const password  = document.getElementById('regPassword').value;
+
+            fetch('/api/register', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({email, password, full_name})
+            })
+            .then(r => r.json())
+            .then(data => {
+                const box = document.getElementById('regResult');
+                box.style.display = 'block';
+                if (data.ok) {
+                    box.className = 'result-box success';
+                    box.textContent = 'Registered! You can now login.';
+                } else {
+                    box.className = 'result-box error';
+                    box.textContent = data.error;
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu — Viva La Diva Bakery</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Birinci kodun strukturuna uyğun vizual əlavələr */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .product-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .product-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .price { color: #b01b1b; font-weight: bold; font-size: 1.2em; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-brand">🍰 Viva La Diva Bakery</div>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="menu.html">Menu</a>
+            <a href="login.html" id="loginLink">Login</a>
+            <span id="userInfo" style="display:none">
+                <span id="userEmail"></span>
+                <button onclick="logout()">Logout</button>
+            </span>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Bizim Menyu</h1>
+
+        <div class="lab-hint">
+            <strong>🔬 Dinamik Menyu:</strong> Məhsullar aşağıdakı siyahıdan axtarışa uyğun gətirilir.
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Məhsul axtar..." />
+            <button onclick="loadProducts()">Axtar</button>
+        </div>
+
+        <div id="errorBox" class="result-box error" style="display:none"></div>
+        
+        <div id="products" class="products-grid"></div>
+
+        <hr>
+        <div class="form-box">
+            <h2>Sifariş Yerləşdir</h2>
+            <input type="text" id="productName" placeholder="Məhsulun adı" />
+            <input type="number" id="quantity" placeholder="Say" value="1" />
+            <button onclick="placeOrder()">Sifariş Et</button>
+            <div id="orderResult" class="result-box" style="display:none"></div>
+        </div>
+    </div>
+
+    <script>
+        // İkinci koddakı 6 məhsulun datası
+        const bakeryProducts = [
+            { id: 1, name: "Cheesecake", price: 16, img: "https://www.shugarysweets.com/wp-content/uploads/2019/04/cheesecake-recipe.jpg", desc: "Zərif pendirli desert" },
+            { id: 2, name: "Chocolate Lava Cake", price: 15, img: "https://i.pinimg.com/originals/5c/20/0e/5c200e6c790e26e3cc7fa3b446c8c38a.jpg", desc: "İsti şokolad dolğulu" },
+            { id: 3, name: "Red Velvet Cake", price: 12, img: "https://houseofnasheats.com/wp-content/uploads/2019/01/Best-Homemade-Red-Velvet-Cake-Recipe-1.jpg", desc: "Klassik qırmızı məxmər" },
+            { id: 4, name: "Chocolate Chip Muffin", price: 11, img: "https://handletheheat.com/wp-content/uploads/2009/09/Chocolate-Chip-Muffins-SQUARE.jpg", desc: "Şokolad dənəcikləri ilə" },
+            { id: 5, name: "Banana Nut Muffin", price: 10, img: "https://www.littlepiecompany.com/wp-content/uploads/2014/10/Banana-Nut-Muffin.jpg", desc: "Banan və qozlu" },
+            { id: 6, name: "Jelly Filled Donut", price: 9, img: "https://static.vecteezy.com/system/resources/previews/034/468/048/non_2x/donuts-doughnut-donut-doughnuts-donuts-transparent-background-ai-generated-png.png", desc: "Cem dolğulu dadlı ponçik" }
+        ];
+
+        function loadProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const grid = document.getElementById('products');
+            
+            // Axtarış filtrasiyası (Dinamik hissə)
+            const filtered = bakeryProducts.filter(p => 
+                p.name.toLowerCase().includes(searchTerm)
+            );
+
+            if (filtered.length > 0) {
+                grid.innerHTML = filtered.map(p => `
+                    <div class="product-card">
+                        <img src="${p.img}" alt="${p.name}">
+                        <h3>${p.name}</h3>
+                        <p>${p.desc}</p>
+                        <p class="price">${p.price} AZN</p>
+                        <button onclick="selectProduct('${p.name}')" style="background:#b01b1b; padding:5px 10px; font-size:12px;">Seç</button>
+                    </div>
+                `).join('');
+            } else {
+                grid.innerHTML = '<p>Məhsul tapılmadı</p>';
+            }
+        }
+
+        function selectProduct(name) {
+            document.getElementById('productName').value = name;
+        }
+
+        function placeOrder() {
+            const product_name = document.getElementById('productName').value;
+            const quantity = document.getElementById('quantity').value;
+            const box = document.getElementById('orderResult');
+
+            if (!product_name) {
+                alert('Məhsul seçin');
+                return;
+            }
+
+            // Real server yoxdur deyə simulyasiya edirik
+            box.style.display = 'block';
+            box.className = 'result-box success';
+            box.textContent = `${quantity} ədəd ${product_name} üçün sifarişiniz qəbul edildi!`;
+        }
+
+        // Səhifə yüklənəndə məhsulları göstər
+        loadProducts();
+    </script>
+</body>
+</html>
